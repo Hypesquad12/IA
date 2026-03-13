@@ -531,9 +531,9 @@ elif page == "🎯 Classification":
         models = {
             "Decision Tree": DecisionTreeClassifier(max_depth=8, random_state=42),
             "Random Forest": RandomForestClassifier(n_estimators=200, max_depth=10, random_state=42, n_jobs=-1),
-            "Logistic Regression": LogisticRegression(max_iter=1000, random_state=42, multi_class="multinomial"),
+            "Logistic Regression": LogisticRegression(max_iter=1000, random_state=42),
             "XGBoost": XGBClassifier(n_estimators=200, max_depth=6, learning_rate=0.1,
-                                      random_state=42, use_label_encoder=False,
+                                      random_state=42,
                                       eval_metric="mlogloss"),
         }
 
@@ -838,7 +838,10 @@ elif page == "🔗 Association Rules":
         binned["Low_Adoption_Intent"] = (dff["Q25"] <= 2).astype(int)
 
         freq_items = apriori(binned.astype(bool), min_support=0.08, use_colnames=True, max_len=4)
-        rules = association_rules(freq_items, metric="lift", min_threshold=1.2, num_itemsets=len(freq_items))
+        try:
+            rules = association_rules(freq_items, metric="lift", min_threshold=1.2, num_itemsets=len(freq_items))
+        except TypeError:
+            rules = association_rules(freq_items, metric="lift", min_threshold=1.2)
 
         rules["antecedents_str"] = rules["antecedents"].apply(lambda x: " + ".join(sorted(x)))
         rules["consequents_str"] = rules["consequents"].apply(lambda x: " + ".join(sorted(x)))
